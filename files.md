@@ -7,7 +7,7 @@
   vault.toml                app-wide variables: names, descriptions, plain values
   agents/                   agents outside workspaces, such as the home agent
   plugins/                  app-wide plugins, written only by plugin.install
-  harness/<name>/           your template per harness
+  harness/<name>/           your template per harness, with your login
   machines/<name>/harness/  the harness config directory of each machine
   mirrors/                  bare git mirrors, kept by git
   svm/                      svm's own folders
@@ -107,11 +107,11 @@ folder = "~/dotfiles"                              # a plain folder
 ```
 
 - A section named after a plugin belongs to that plugin, which checks it. A section of a plugin the workspace does not use is an error. The provider's section, such as `[svm]`, needs no entry in `plugins`: `[machine] provider` names it.
-- Until plugins check their own sections, the core checks `[svm]` and `[[git.repo]]`, and any other section is an error.
 - Adding the first repo in the app also adds `git` to `plugins`. Removing the last one leaves it there.
 - A new workspace gets `agent = "lead"`, `plugins = []` and `[machine]` with its defaults: 4 cores, `8G` memory, `40G` disk. `[svm]` defaults to `debian-13` and `svm/setup.sh`.
 - `config.toml` holds app-wide plugins' settings the same way, in a section named after the plugin, such as `[github]`. Their secrets stay in the vault.
-- Workspace, agent and repo names are lowercase letters, digits, `-`, `_` and `.`, at most 40 characters. No agent can be named `user`, `trigger` or `home`, and no workspace `home`.
-- Machines are named after what they serve: the workspace machine after its workspace, the home machine `home`, a thread's own machine `<workspace>-<thread>`, a job's machine `<workspace>-<job>`. Factory adds a number when a name is taken.
+- Workspace, agent and repo names are lowercase letters, digits, `-`, `_` and `.`, at most 40 characters. No agent can be named `user` or `trigger`. Only the home agent can be named `home`, and no workspace can.
+- Machines are named after what they serve: the workspace machine after its workspace, the home machine `home`, a thread's own machine `<workspace>-<thread>`, a job's machine `<workspace>-<job>`, an image build's machine `<workspace>-build`. Factory adds a number when a name is taken.
+- A workspace image is named after its workspace and the hash of its setup script and base image, such as `swiftvm-61cc6b`.
 - A thread's ID is a short name made from its title, unique in its workspace, such as `svm-wait-arm64`. A job's ID is a number, shown as `#41`.
 - Unknown keys are errors, so a typo never passes silently.

@@ -5,7 +5,7 @@ Four setups. Each is workspace files and plugins only; none needs a change to th
 | Setup | Workspace | Plugins | What asks you |
 |---|---|---|---|
 | A new SaaS, from an idea | `invoicer` | `artifacts`, `preview`, `flows`, later `git` and `github` | Creating the repo, shipping each phase |
-| A SaaS in production | `shopfront` | `git`, `github`, `artifacts`, `mcp`, a `blog` plugin | Publishing, deploying, server changes |
+| A SaaS in production | `shopfront` | `git`, `github`, `artifacts`, `flows`, `mcp`, a `blog` plugin | Publishing, deploying, server changes |
 | A team in a 300-person company | `acme-search` | `mcp`, `artifacts`, a Slack plugin | Writes to Jira and Slack, until you allow them |
 | An open source project | `swiftvm` | `git`, `github`, `artifacts`, `flows` | Merging and closing |
 
@@ -52,5 +52,5 @@ stages:
 ```
 
 - The reviewer closes a pull request that does not fit, with `github.pr.close`, and closes the job. Closing and merging ask.
-- `github.issue.opened` starts a triage thread. It labels the issue, finds duplicates and asks for a reproduction. Closing asks.
+- `github.issue.opened` starts a triage thread. It labels the issue, finds duplicates and asks for a reproduction. Closing asks. A new comment on the issue starts a triage thread again, which reads the issue's history.
 - Everything these jobs and threads call carries `external_text`, because a stranger's text started them. Rules can use it, such as denying any push to `main`.

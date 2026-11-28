@@ -24,7 +24,6 @@ my-plugin/
 - App-wide plugins live in `~/Factory/plugins`. A workspace's own plugins live in its `plugins` folder and work only there. Only `plugin.install` writes to either.
 - Machine providers, harness adapters, themes, `chat` and `terminal` are app-wide. Every other plugin is on in the workspaces that list it in `plugins`.
 - `plugin.install` installs one commit of a plugin's source from a git repo, a URL or a local path; the core fetches it itself, without the `git` plugin. An update to an installed plugin is another `plugin.install`.
-- A plugin's `main.js` exports `activate(factory)`, which receives the host API.
 - Installing loads or reloads the plugin without restarting the app.
 - Agents write plugins as any other work, such as a `blog` plugin that publishes to one workspace's site. Every machine holds the plugin API's types and documentation.
 - Plugin logic runs on the host and is not sandboxed in version 1. That is why `plugin.install` always asks.

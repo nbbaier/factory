@@ -8,6 +8,7 @@
 - Threads form a tree. Every thread has a parent: you, the thread that started it, or a trigger. A thread you start has you as its parent.
 - A thread reports to its parent at the end of each turn: its last message reaches the parent thread as a new message.
 - Its questions go to its parent too. A question arrives in the parent thread as a message with its options. The parent's agent answers it with `question.answer`, or passes it up with `question.pass` and a note. It goes up the tree that way until a thread answers it, or it reaches you as a prompt. Only the agent a question is with can answer or pass it.
+- A question skips closed threads: it goes to the nearest open thread above, or to you. When a thread closes, the questions waiting with it go on the same way.
 - A thread whose parent is you or a trigger asks you directly.
 - Approvals always come to you, wherever the thread is in the tree.
 - The harness keeps the model's history in its own session. Factory keeps the transcript you see. Both are kept on the host, so a thread resumes in a new machine when its old one is gone.
@@ -23,6 +24,8 @@ stateDiagram-v2
   running --> idle : turn ends
   idle --> running : a message
   idle --> closed : closed
+  running --> closed : closed
+  waiting --> closed : closed
   closed --> idle : reopened
 ```
 
@@ -34,6 +37,9 @@ stateDiagram-v2
 | `closed` | Ended. The transcript stays, and the thread can be reopened. |
 
 - A machine whose threads are all idle stops after an idle timeout. A message starts it again.
+- Messages that arrive during a turn reach the next turn, in order. You can stop a turn.
+- A turn cut short, by a stopped machine or a harness that exits, leaves its thread idle, or waiting if a prompt waits. A harness that exits also adds an inbox item.
+- Closing a thread stops its turn and withdraws its prompts.
 
 ## Triggers
 
@@ -78,6 +84,6 @@ with     = { agent = "growth", prompt = "Write this week's SEO report" }
 - Plugins add events and say what each carries, such as `github.pr.opened`. `when` and `{{…}}` read what an event carries.
 - A trigger sees only its own workspace's events.
 - Events from outside services are polled. Each event has an ID and fires a trigger once.
-- A trigger's calls are made as caller `trigger`.
-- Schedules and polling run only while Factory is running.
+- A trigger's calls are made as caller `trigger`. A call from an event that carries text from outside carries `external_text`.
+- Schedules and polling run only while Factory is running. A schedule missed while it was closed is skipped.
 - Agents change triggers only through `trigger.set`, which asks you by default.

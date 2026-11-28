@@ -9,7 +9,9 @@ A workspace reaches an outside service through a plugin, such as `github`, or th
 - Actions: searching, commenting on, labelling and closing issues; opening, reviewing, merging and closing pull requests; creating repos.
 - `[github]` in `config.toml` sets how often it polls (`poll_seconds`); its token is the vault's `GITHUB_TOKEN`.
 - Pushing fixes to a pull request's branch is `git.push` to that branch.
-- Text from GitHub carries the fact `external_text`.
+- `github.pr.merge` takes the pull request and the commit to merge; in a job, the job's branch's latest commit. It merges only if that commit is still the pull request's head and the target branch is the one shown, and fails otherwise.
+- A GitHub event reaches the workspaces that list its repo.
+- Text from GitHub carries the fact `external_text`, unless its author is the account of `GITHUB_TOKEN`.
 
 ## MCP servers
 
@@ -22,6 +24,7 @@ env     = ["GA_CREDENTIALS"]          # vault secrets, given to the server only
 ```
 
 - MCP servers listed in `workspace.toml` run on the host. Each tool becomes an action, such as `mcp.analytics.run_report`.
+- An agent's change that adds a server, or changes one's `command` or `env`, is protected like `plugin.install`, because it runs a program on the host.
 - A tool's read-only annotation becomes the fact `read_only`, so the default policy allows reads and asks for the rest.
 - MCP servers inside a machine are the agent's own, set up by the setup script or by the agent. They go through no gate.
 

@@ -10,6 +10,8 @@
 - Everything the app can do is an action. You, triggers, plugins and agents call the same actions.
 - You decide which actions need your approval and which agents may perform alone.
 - Configuration is plain files that you and agents can read. Agents change them through actions.
+- An approval covers what it showed. If that changes before the call runs, such as the commit, the target branch or the job's stage, the prompt is withdrawn and the call fails.
+- Factory never redoes work on its own. After a crash, a restart, a stopped machine, a harness that exits or a time it was closed, it finishes the calls already under way, by their IDs, and redoes nothing: no turn it cut short, no failed or rejected step, no missed schedule. A message or a Retry starts them again. A stage's actions not yet started are not redone, so a stage carries on with them.
 - Version 1 is built for one user on macOS. It stays clean enough to open source later.
 
 ## Trust model
@@ -25,4 +27,4 @@ Factory trusts agents to do their work. It guards against accidents, not against
 
 - Agents separate duties. Two threads in one machine are not walled off from each other.
 - Nothing stops an agent from sending what is in its machine over the network.
-- Text from outside, such as an issue or a pull request by a stranger, marks the thread or job it starts, and everything those start in turn. Policy can treat their calls more strictly.
+- Text from outside, such as an issue or a pull request by a stranger, marks the thread or job it starts, and everything those start in turn. A thread that gets a message from a marked thread, such as its report, is marked from then on, because the text stays in its model's context. Policy can treat marked threads' calls more strictly.

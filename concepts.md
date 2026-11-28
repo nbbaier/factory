@@ -44,7 +44,7 @@ erDiagram
 | Prompt | A question or an approval that waits for you |
 | Approval | A prompt raised when policy decides `ask` |
 | Inbox | Where prompts wait while their thread is not open, with flagged calls and problems |
-| Activity | The call records: one for every action call, with its caller, facts and outcome |
+| Activity | Events and call records: one record for every action call, with its caller, facts and outcome |
 | Event | Something the core or a plugin reports, such as `thread.idle` or `github.pr.opened`. Triggers fire on events. |
 | Trigger | Calls an action on a schedule or when an event arrives |
 | Vault | Where variables are kept |
@@ -53,7 +53,7 @@ erDiagram
 | Built-in plugin | A plugin that ships inside the app |
 | Workspace plugin | A plugin installed for one workspace only |
 | Theme | A file of colours for light and dark. Ink is the default. |
-| Text from outside | Text not written by you or your agents, such as a stranger's issue. Work it starts carries the fact `external_text`. |
+| Text from outside | Text not written by you or your agents, such as a stranger's issue. Work it starts, and threads it reaches, carry the fact `external_text`. |
 
 ## Built-in plugins
 

@@ -28,17 +28,20 @@ sequenceDiagram
 
 - Factory keeps a bare mirror of each repo under `~/Factory/mirrors`. The mirror fetches from the source when work starts.
 - The host pushes the base branch from the mirror into the machine. Each thread or job works on a branch of its own, `factory/<thread>` or `factory/<job>`, in its own working directory, `~/work/<thread>/` or `~/work/<job>/`.
+- A job made from a pull request works on the pull request's branch instead, from the head commit it was made at.
+- A thread or job that resumes in a new machine gets its branch at its latest commit on the host.
 - The host fetches the branch into the mirror after every commit. Before a machine stops, the guest agent commits any uncommitted changes.
 - Machines hold no credentials for git remotes unless you give one as a secret. Pushing to a remote is a host action that goes through policy.
-- Delivery for a plain folder is `git.deliver`: it copies the approved commit's files into the folder.
-- An approved `git.push` pushes exactly the commit the approval showed, even if the branch has moved since. A newer commit needs its own approval.
+- Delivery for a plain folder is `git.deliver`: it applies the changes from the branch's base to the approved commit, deletions included. If a file it would change was changed in the folder since work started, it changes nothing and fails, naming those files.
+- An approved `git.push` pushes exactly the commit the approval showed, even if the agent's branch has moved on since.
+- `git.push` never overwrites: if the remote branch has commits the pushed commit does not contain, it fails.
 - Parameters: `git.push` takes a repo, a branch and a commit; `git.deliver` a repo and a commit; `git.comment` a repo, a commit, a path, a line and the text.
 
 ## Changes and approval
 
 - The changes view shows what a branch changed per repo against its base. You comment back to the thread, or approve a commit. Agents comment on lines with `git.comment`, such as a reviewer's.
 - “Since last review” shows what changed after your last approval or your last comments on the branch.
-- An approval covers one commit. A newer commit on the branch needs a new approval.
+- An approval covers one commit. A newer commit on the branch is not approved until you approve it.
 - Answering a `git.push` approval also approves the commit it pushes.
 - Facts for rules: `branch`, `commit`, `changed_paths`, `protected_branch`, `approved`, `unfetched_work`.
 - A repo's protected branches are listed in its `protected` patterns in `workspace.toml`. GitHub's branch protection adds to them when the `github` plugin is on.
