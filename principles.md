@@ -1,0 +1,28 @@
+# Principles
+
+- The core is small. Every feature outside it is a plugin, including the ones that ship with the app.
+- The core has no opinion on how you work. Folders, stages and workflows are what you and your agents set up.
+- Agents run in machines, never on the host by default.
+- A machine is the agent's own. Factory does not restrict what an agent does inside it.
+- A machine can be deleted and recreated at any time.
+- Gates sit only where work leaves a machine: actions on the host, which reach your git remotes, outside services, the app's configuration and plugins.
+- Work is a hierarchy. You talk to an agent; it starts threads for other agents, and they can start more. Work goes down the tree. Reports and questions go up, each level answering what it can and passing on the rest. Approvals come straight to you.
+- Everything the app can do is an action. You, triggers, plugins and agents call the same actions.
+- You decide which actions need your approval and which agents may perform alone.
+- Configuration is plain files that you and agents can read. Agents change them through actions.
+- Version 1 is built for one user on macOS. It stays clean enough to open source later.
+
+## Trust model
+
+Factory trusts agents to do their work. It guards against accidents, not against a hostile agent.
+
+| Inside a machine, an agent has | Outside a machine, an agent has |
+|---|---|
+| Root | No access to the host's files or processes |
+| Open outbound network | Only actions, each decided by policy |
+| The harness without permission prompts | |
+| The workspace's code, the secrets its agent is given, the harness credential | |
+
+- Agents separate duties. Two threads in one machine are not walled off from each other.
+- Nothing stops an agent from sending what is in its machine over the network.
+- Text from outside, such as an issue or a pull request by a stranger, marks the thread or job it starts, and everything those start in turn. Policy can treat their calls more strictly.
