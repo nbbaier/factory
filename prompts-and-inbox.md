@@ -54,3 +54,4 @@ Prompts and the inbox are the only places the app waits on you.
 
 - The core draws the frame: the sidebar, the inbox, activity, machines, policy, plugins, settings and every prompt.
 - Plugins draw the rest in views: threads (`chat`), changes to code (`git`), artifacts, the board (`flows`), previews, GitHub.
+- `design/` holds every screen and state.

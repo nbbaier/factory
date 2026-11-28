@@ -29,7 +29,7 @@ outcome = "allow"
 
 - Rules live in layers: global, workspace, and layers plugins add, such as a flow and a job. A `deny` in any layer wins. Otherwise the nearest layer with a matching rule wins.
 - An action with no matching rule gets `ask`.
-- A `policy.toml` that cannot be read makes every action its layer covers `ask`, and adds an inbox item naming the file and the error. A broken file never widens rights.
+- A `policy.toml` that cannot be read makes every action its layer covers `ask`, and adds an inbox item naming the file and the error. A `deny` in a readable layer still wins, so a broken file never widens rights.
 - Factory writes `~/Factory/policy.toml` with `preset = "supervised"` when it is missing.
 - Every call record keeps the facts worked out for it and the layer and rule that decided it.
 - Policy opens from Settings, Policy (the global layer) and from a workspace's Settings, Policy.
@@ -38,11 +38,11 @@ outcome = "allow"
 flowchart TB
   call["A call by an agent or a trigger"] --> prot{"A protected<br/>action?"}
   prot -- "yes" --> ask1["ask"]
-  prot -- "no" --> broken{"A policy.toml it<br/>needs is broken?"}
-  broken -- "yes" --> ask2["ask, and an inbox<br/>item names the file"]
-  broken -- "no" --> deny{"A matching deny<br/>in any layer?"}
+  prot -- "no" --> deny{"A matching deny in<br/>any readable layer?"}
   deny -- "yes" --> denied["deny"]
-  deny -- "no" --> near{"A match in the<br/>nearest layer?"}
+  deny -- "no" --> broken{"A policy.toml it<br/>needs is broken?"}
+  broken -- "yes" --> ask2["ask, and an inbox<br/>item names the file"]
+  broken -- "no" --> near{"A match in the<br/>nearest layer?"}
   near -- "yes" --> rule["That rule's outcome"]
   near -- "no" --> ask3["ask"]
 ```

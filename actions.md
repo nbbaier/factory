@@ -6,6 +6,7 @@
 - An action that waits for you returns a pending ID at once. Its result reaches the calling thread later as a new message.
 - Core actions cover threads, agents, triggers, machines, workspaces, prompts, the vault, policy and plugins: `thread.start`, `thread.send`, `thread.list`, `user.ask`, `question.answer`, `question.pass`, `prompt.list`, `workspace.create`, `agent.set`, `trigger.set`, `machine.delete`, `vault.read`, `policy.set`, `plugin.install`, `app.info` (the app's version and home folder) and others. Each area has a read action that lists it, such as `workspace.list`.
 - `thread.start` takes an agent, a prompt, an optional title, and an optional machine: `workspace`, `new`, or a machine's name.
+- An action that changes something outside the app can be repeated safely: called again with the same parameters after a crash, it finds what the earlier call did and returns that, such as `github.pr.open` returning the pull request already open for the branch.
 - Every call may carry a `reason`: one line from the agent on why it calls. An approval shows it as “Why, in lead's words”.
 - Answering a prompt is not an action. It is a command only the app's window has, outside the registry and the socket, so no agent or CLI can answer one.
 

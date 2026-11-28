@@ -9,6 +9,8 @@ Four setups. Each is workspace files and plugins only; none needs a change to th
 | A team in a 300-person company | `acme-search` | `mcp`, `artifacts`, a Slack plugin | Writes to Jira and Slack, until you allow them |
 | An open source project | `swiftvm` | `git`, `github`, `artifacts`, `flows` | Merging and closing |
 
+The screens in `design/` show these four workspaces.
+
 ## A new SaaS, from an idea
 
 1. You create the workspace `invoicer` and start a thread with its default agent.

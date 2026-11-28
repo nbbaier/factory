@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 - You chat with agents. Each conversation is a thread, and each thread runs in a machine.
-- Agents reach anything outside their machine only by calling actions. Policy decides each call.
+- Agents reach your Mac, your git remotes' credentials, the app's configuration and plugins only by calling actions, and policy decides each call. Inside its machine an agent has open network: whatever is in the machine, such as a secret you give it, can leave.
 - Threads form a tree: you, the agent you talk to, the threads it starts. Work goes down; reports and questions come up, and reach you only when no thread above can settle them.
 - Plugins add the actions, views and integrations a workspace uses.
 
@@ -72,8 +72,8 @@ Start with [Principles](principles.md) and [Concepts](concepts.md), then read [E
 
 | Plugin | Adds | Doc |
 |---|---|---|
-| `codex`, `claude-code` | The harnesses | [Machines and harnesses](machines-and-harnesses.md) |
-| `svm` | Local Linux machines and workspace images | [Machines and harnesses](machines-and-harnesses.md) |
+| `codex`, `claude-code` | The harnesses | [Machines and harnesses](machines-and-harnesses.md), [Harness adapters](../tech/harness-adapters.md) |
+| `svm` | Local Linux machines and workspace images | [Machines and harnesses](machines-and-harnesses.md), [svm](../tech/svm.md) |
 | `chat` | The thread view | [Threads and triggers](threads-and-triggers.md) |
 | `terminal` | A terminal on any machine | [Plugins](plugins.md) |
 | `git` | Repos, code in and out, the changes view | [git](git.md) |
@@ -97,11 +97,13 @@ Start with [Principles](principles.md) and [Concepts](concepts.md), then read [E
 | How does an agent ask me something, and where do I answer? | [Prompts and the inbox](prompts-and-inbox.md) |
 | How do I stop the same call from asking me again? | [Policy](policy.md) |
 | What can an agent reach, inside and outside its machine? | [Principles](principles.md) |
-| How does a thread run Codex or Claude Code, and keep its history? | [Threads and triggers](threads-and-triggers.md) |
+| How does a thread run Codex or Claude Code, and keep its history? | [Harness adapters](../tech/harness-adapters.md) |
 | How do code changes get out of a machine? | [git](git.md) |
 | How do I make agents follow a process, such as plan, build, review, ship? | [Flows](flows.md) |
 | How do I connect Jira, analytics or my servers? | [Integrations](integrations.md) |
 | Where does a setting go? | [Files](files.md) |
+
+How it is built: [`docs/tech`](../tech/README.md). Every screen: [`design/`](../../design/README.md).
 
 ## Not in version 1
 

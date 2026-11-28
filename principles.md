@@ -5,7 +5,7 @@
 - Agents run in machines, never on the host by default.
 - A machine is the agent's own. Factory does not restrict what an agent does inside it.
 - A machine can be deleted and recreated at any time.
-- Gates sit only where work leaves a machine: actions on the host, which reach your git remotes, outside services, the app's configuration and plugins.
+- Gates sit only where work goes through the host: actions, which reach your Mac, your git remotes, outside services through their plugins, the app's configuration and plugins. A machine's own network is not gated.
 - Work is a hierarchy. You talk to an agent; it starts threads for other agents, and they can start more. Work goes down the tree. Reports and questions go up, each level answering what it can and passing on the rest. Approvals come straight to you.
 - Everything the app can do is an action. You, triggers, plugins and agents call the same actions.
 - You decide which actions need your approval and which agents may perform alone.

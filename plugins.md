@@ -53,7 +53,7 @@ In build order:
 ## Themes
 
 - A theme is a file of colours with a table per mode, light and dark. A theme with one mode uses it in both.
-- Its keys are the colour tokens of the design. Its values are colours only. A theme cannot change sizes, fonts or layout, and cannot hide anything.
+- Its keys are the colour tokens of the design (`design/tokens.css`). Its values are colours only. A theme cannot change sizes, fonts or layout, and cannot hide anything.
 - The core checks a theme's contrast before applying it: text on buttons, state text on its tinted background, and muted text must reach 4.5:1. A theme that fails is refused, naming the pair.
 - A token a theme does not set takes the value of Ink, the default theme, which is part of the core.
 - A theme can give the sidebar and the status bar colours of their own.
