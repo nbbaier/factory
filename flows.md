@@ -15,7 +15,7 @@ stages:
 
 - A stage can say what starts when a job enters it: a thread of an agent, with an optional prompt, or actions to run. A stage that says nothing waits until someone moves the job.
 - A stage that runs actions calls each with the job's context: its repos, its branch, and the pull request it came from. When all succeed, the job moves to the next stage.
-- The stage records each action's result as it succeeds. After a restart or a Retry step, it carries on from the first action without a result; that action is repeated safely, as `docs/product/actions.md` says.
+- The stage records each action's result as it succeeds. After a restart or a Retry step, it carries on from the first action without a result, reusing that call's ID, as `docs/product/actions.md` says. A call that ends as “delivery unknown” stops the stage until you decide.
 - Entering a stage the job was in before sends that stage's thread a message, so the agent keeps its context. The first time, the stage starts the thread.
 - Anyone moves a job with `job.move`: an agent, you, a trigger, a plugin. A job can move to any stage of its flow.
 - Policy decides moves like any action. Limits on loops and required stages are rules:

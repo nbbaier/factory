@@ -36,11 +36,11 @@ outcome = "allow"
 
 ```mermaid
 flowchart TB
-  call["A call by an agent or a trigger"] --> prot{"A protected<br/>action?"}
-  prot -- "yes" --> ask1["ask"]
-  prot -- "no" --> deny{"A matching deny in<br/>any readable layer?"}
+  call["A call by an agent or a trigger"] --> deny{"A matching deny in<br/>any readable layer?"}
   deny -- "yes" --> denied["deny"]
-  deny -- "no" --> broken{"A policy.toml it<br/>needs is broken?"}
+  deny -- "no" --> prot{"A protected<br/>action?"}
+  prot -- "yes" --> ask1["ask"]
+  prot -- "no" --> broken{"A policy.toml it<br/>needs is broken?"}
   broken -- "yes" --> ask2["ask, and an inbox<br/>item names the file"]
   broken -- "no" --> near{"A match in the<br/>nearest layer?"}
   near -- "yes" --> rule["That rule's outcome"]
@@ -57,7 +57,7 @@ You rarely edit rules by hand:
 
 ## Protected actions
 
-Three actions are always `ask` for every caller other than `user`. No rule, preset or scoped answer loosens them:
+Three actions are never looser than `ask` for any caller other than `user`. No rule, preset or scoped answer loosens them; a `deny` still denies them:
 
 - `policy.set`, which includes choosing a preset. An agent cannot widen its own rights.
 - `plugin.install`. Plugin code runs on the host.

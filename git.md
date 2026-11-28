@@ -31,7 +31,8 @@ sequenceDiagram
 - The host fetches the branch into the mirror after every commit. Before a machine stops, the guest agent commits any uncommitted changes.
 - Machines hold no credentials for git remotes unless you give one as a secret. Pushing to a remote is a host action that goes through policy.
 - Delivery for a plain folder is `git.deliver`: it copies the approved commit's files into the folder.
-- Parameters: `git.push` takes a repo and a branch; `git.deliver` a repo and a commit; `git.comment` a repo, a commit, a path, a line and the text.
+- An approved `git.push` pushes exactly the commit the approval showed, even if the branch has moved since. A newer commit needs its own approval.
+- Parameters: `git.push` takes a repo, a branch and a commit; `git.deliver` a repo and a commit; `git.comment` a repo, a commit, a path, a line and the text.
 
 ## Changes and approval
 
