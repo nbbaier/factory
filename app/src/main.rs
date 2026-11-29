@@ -2,26 +2,18 @@ mod agents;
 mod model;
 mod policy;
 mod store;
+#[cfg(test)]
+mod tests;
 mod ui;
 
-use gpui::{
-    App, Application, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, WindowBounds, WindowOptions, prelude::*,
-    px, size,
-};
+use gpui::{App, Application, Bounds, Menu, MenuItem, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size};
 
 use ui::{ApproveOnce, FactoryView, NewThread, Quit, ShowActivity, ShowInbox, ShowPolicy};
 
 fn main() {
     Application::new().run(|cx: &mut App| {
         cx.on_action(|_: &Quit, cx| cx.quit());
-        cx.bind_keys([
-            KeyBinding::new("cmd-n", NewThread, None),
-            KeyBinding::new("cmd-1", ShowInbox, None),
-            KeyBinding::new("cmd-2", ShowActivity, None),
-            KeyBinding::new("cmd-3", ShowPolicy, None),
-            KeyBinding::new("cmd-enter", ApproveOnce, None),
-            KeyBinding::new("cmd-q", Quit, None),
-        ]);
+        cx.bind_keys(ui::keymap());
         cx.set_menus(vec![
             Menu { name: "Factory".into(), items: vec![MenuItem::action("Quit Factory", Quit)] },
             Menu { name: "File".into(), items: vec![MenuItem::action("New Thread", NewThread)] },

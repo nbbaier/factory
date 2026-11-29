@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use gpui::{
-    AnyElement, Context, Div, FocusHandle, FontWeight, KeyDownEvent, Rgba, ScrollHandle, SharedString, Stateful,
-    Window, actions, div, prelude::*, px, rgb,
+    AnyElement, Context, Div, FocusHandle, FontWeight, KeyBinding, KeyDownEvent, Rgba, ScrollHandle, SharedString,
+    Stateful, Window, actions, div, prelude::*, px, rgb,
 };
 
 use crate::agents::SUGGESTIONS;
@@ -13,6 +13,17 @@ use crate::store::{CallStatus, Entry, Parent, Prompt, PromptKind, Scope, Store, 
 actions!(factory, [NewThread, ShowInbox, ShowActivity, ShowPolicy, ApproveOnce, Quit]);
 
 pub const STEP: Duration = Duration::from_millis(600);
+
+pub fn keymap() -> Vec<KeyBinding> {
+    vec![
+        KeyBinding::new("cmd-n", NewThread, None),
+        KeyBinding::new("cmd-1", ShowInbox, None),
+        KeyBinding::new("cmd-2", ShowActivity, None),
+        KeyBinding::new("cmd-3", ShowPolicy, None),
+        KeyBinding::new("cmd-enter", ApproveOnce, None),
+        KeyBinding::new("cmd-q", Quit, None),
+    ]
+}
 
 const BG: u32 = 0xffffff;
 const SIDEBAR: u32 = 0xf5f5f4;
@@ -82,7 +93,7 @@ impl FactoryView {
         }
     }
 
-    fn composer_open(&self) -> bool {
+    pub fn composer_open(&self) -> bool {
         match self.screen {
             Screen::NewThread => true,
             Screen::Thread(id) => self.store.threads[id].state != ThreadState::Closed,
@@ -113,7 +124,7 @@ impl FactoryView {
         cx.notify();
     }
 
-    fn visible_prompts(&self) -> Vec<Prompt> {
+    pub fn visible_prompts(&self) -> Vec<Prompt> {
         match self.screen {
             Screen::Thread(id) => self.store.prompts_in(id),
             Screen::Inbox => self.store.inbox(None),
@@ -221,8 +232,8 @@ impl FactoryView {
         div()
             .id(("thread", id))
             .debug_selector(move || format!("thread-{id}"))
-            .pl(px(8. + depth as f32 * 16.))
-            .pr_2()
+            .ml(px(depth as f32 * 16.))
+            .px_2()
             .py_1()
             .rounded_md()
             .flex()
@@ -300,7 +311,7 @@ impl FactoryView {
                     .flex_col()
                     .gap_3()
                     .children(thread.transcript.iter().map(|entry| self.entry(thread.agent.name(), entry)))
-                    .children(self.store.prompts_in(id).into_iter().map(|p| self.prompt_card(p, cx))),
+                    .children(self.visible_prompts().into_iter().map(|p| self.prompt_card(p, cx))),
             )
             .when(!closed, |d| d.child(self.composer(cx)))
     }
@@ -476,7 +487,7 @@ impl FactoryView {
     }
 
     fn inbox_screen(&self, cx: &Context<Self>) -> impl IntoElement {
-        let prompts = self.store.inbox(None);
+        let prompts = self.visible_prompts();
         div()
             .size_full()
             .flex()
