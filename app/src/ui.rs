@@ -391,7 +391,16 @@ impl FactoryView {
             .child(labelled(format!("Why, in {}'s words", call.caller.name()), call.reason.clone()))
             .child(labelled("If you approve", approval.if_approve))
             .child(labelled("If you reject", approval.if_reject))
-            .child(div().font_family(MONO).text_xs().text_color(rgb(MUTED)).child(call.facts.lines().join("   ")))
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap_x_4()
+                    .font_family(MONO)
+                    .text_xs()
+                    .text_color(rgb(MUTED))
+                    .children(call.facts.lines().into_iter().map(|fact| div().child(fact))),
+            )
             .when(lifts, |d| {
                 d.child(
                     div()
@@ -533,22 +542,6 @@ impl FactoryView {
     }
 
     fn activity_screen(&self) -> impl IntoElement {
-        let columns: [(&str, f32); 6] =
-            [("Time", 40.), ("Caller", 48.), ("Action", 92.), ("Outcome", 52.), ("Decided by", 0.), ("Result", 0.)];
-        let row = |cells: [String; 6], muted: bool| {
-            div()
-                .flex()
-                .gap_3()
-                .py_1()
-                .border_b_1()
-                .border_color(rgb(BORDER))
-                .text_xs()
-                .when(muted, |d| d.text_color(rgb(MUTED)))
-                .children(cells.into_iter().zip(columns).map(|(text, (_, width))| {
-                    let cell = div().child(text);
-                    if width > 0. { cell.w(px(width)).flex_shrink_0() } else { cell.flex_1().min_w_0() }
-                }))
-        };
         div()
             .size_full()
             .flex()
@@ -561,26 +554,29 @@ impl FactoryView {
                     .min_h_0()
                     .overflow_y_scroll()
                     .px_6()
-                    .py_4()
-                    .child(row(columns.map(|(name, _)| name.to_string()), true))
+                    .py_2()
+                    .when(self.store.calls.is_empty(), |d| d.py_4().text_color(rgb(MUTED)).child("No calls yet."))
                     .children(self.store.calls.iter().map(|call| {
                         let secs = call.at.as_secs();
-                        let result = match &call.status {
-                            CallStatus::Pending => "pending".to_string(),
-                            CallStatus::Ran(text) => text.clone(),
-                            CallStatus::Failed(text) => format!("failed: {text}"),
-                        };
-                        row(
-                            [
-                                format!("{:02}:{:02}", secs / 60, secs % 60),
-                                call.caller.name().to_string(),
-                                call.action.name().to_string(),
-                                call.decision.outcome.name().to_string(),
-                                call.decision.by.clone(),
-                                result,
-                            ],
-                            false,
-                        )
+                        div()
+                            .py_2()
+                            .border_b_1()
+                            .border_color(rgb(BORDER))
+                            .flex()
+                            .flex_col()
+                            .gap_0p5()
+                            .text_xs()
+                            .child(
+                                div()
+                                    .flex()
+                                    .gap_3()
+                                    .child(div().text_color(rgb(MUTED)).child(format!("{:02}:{:02}", secs / 60, secs % 60)))
+                                    .child(call.caller.name())
+                                    .child(div().font_family(MONO).font_weight(FontWeight::BOLD).child(call.action.name()))
+                                    .child(call.decision.outcome.name()),
+                            )
+                            .child(div().text_color(rgb(MUTED)).child(format!("decided by {}", call.decision.by)))
+                            .child(call.status_text())
                     })),
             )
     }
@@ -622,6 +618,7 @@ impl FactoryView {
                     .child(
                         div()
                             .flex()
+                            .flex_wrap()
                             .items_center()
                             .gap_2()
                             .text_xs()

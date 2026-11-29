@@ -66,6 +66,16 @@ pub struct Call {
     pub at: Duration,
 }
 
+impl Call {
+    pub fn status_text(&self) -> String {
+        match &self.status {
+            CallStatus::Pending => "pending".into(),
+            CallStatus::Ran(text) => format!("ran: {text}"),
+            CallStatus::Failed(text) => format!("failed: {text}"),
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Holder {
     Thread(ThreadId),
@@ -188,7 +198,8 @@ impl Store {
             self.prompts.retain(|p| *p != prompt);
             match prompt.kind {
                 PromptKind::Approval(call) => {
-                    self.calls[call].status = CallStatus::Failed("withdrawn: the thread closed".into())
+                    self.calls[call].status = CallStatus::Failed("withdrawn: the thread closed".into());
+                    self.log(call);
                 }
                 PromptKind::Question(question) => self.questions[question].with = Holder::Done,
             }
@@ -302,6 +313,19 @@ impl Store {
             Outcome::Allow => self.calls[id].status = CallStatus::Ran(self.run(id)),
             Outcome::Ask => self.prompts.push(Prompt { kind: PromptKind::Approval(id), thread }),
         }
+        self.log(id);
+    }
+
+    fn log(&self, id: CallId) {
+        let call = &self.calls[id];
+        println!(
+            "activity {id} {} {} {} [{}] {}",
+            call.caller.name(),
+            call.action.name(),
+            call.decision.outcome.name(),
+            call.decision.by,
+            call.status_text()
+        );
     }
 
     fn run(&mut self, id: CallId) -> String {
@@ -337,6 +361,7 @@ impl Store {
             let action = call.action.name();
             self.threads[thread].mailbox.push_back(Message::Result { action, ran, text });
         }
+        self.log(id);
     }
 
     fn route(&mut self, question: QuestionId, from: ThreadId) -> String {

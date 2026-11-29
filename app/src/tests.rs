@@ -2,7 +2,7 @@ use gpui::{Entity, KeyDownEvent, Keystroke, Modifiers, TestAppContext, VisualTes
 
 use crate::model::Preset;
 use crate::policy::Outcome;
-use crate::store::{CallStatus, Entry, Holder, ThreadState};
+use crate::store::{Entry, Holder, ThreadState};
 use crate::ui::{FactoryView, STEP, Screen, keymap};
 
 fn open(cx: &mut TestAppContext) -> (Entity<FactoryView>, &mut VisualTestContext) {
@@ -55,11 +55,7 @@ fn state(view: &Entity<FactoryView>, cx: &mut VisualTestContext, thread: usize) 
 }
 
 fn result(view: &Entity<FactoryView>, cx: &mut VisualTestContext, call: usize) -> String {
-    view.read_with(cx, |v, _| match &v.store.calls[call].status {
-        CallStatus::Pending => "pending".to_string(),
-        CallStatus::Ran(text) => format!("ran: {text}"),
-        CallStatus::Failed(text) => format!("failed: {text}"),
-    })
+    view.read_with(cx, |v, _| v.store.calls[call].status_text())
 }
 
 #[gpui::test]
